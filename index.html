@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIAE - Historial Académico</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+    }
+
+    .login-screen {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0b2347, #1f4e8c);
+    }
+
+    .login-box {
+      width: 350px;
+      background: white;
+      padding: 35px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .login-box img {
+      width: 100px;
+      margin-bottom: 15px;
+    }
+
+    .login-box h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #0b2347;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #0b2347;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-box button:hover {
+      background: #163a72;
+    }
+
+    .panel {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #0b2347;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h2 {
+      font-size: 22px;
+    }
+
+    .logout {
+      background: #b71c1c;
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .main {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #163a72;
+      min-height: calc(100vh - 60px);
+      color: white;
+      padding: 20px;
+    }
+
+    .sidebar h3 {
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .sidebar li:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .content {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .card h3 {
+      margin-bottom: 15px;
+      color: #0b2347;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .info-item {
+      background: #f7f9fc;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 5px solid #0b2347;
+    }
+
+    .info-item b {
+      display: block;
+      margin-bottom: 5px;
+      color: #0b2347;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th {
+      background: #0b2347;
+      color: white;
+      padding: 12px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    tr:hover {
+      background: #f2f6ff;
+    }
+
+    .editable {
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .editable:hover {
+      background: #fff8d6;
+    }
+
+    .btn-save {
+      background: #1b5e20;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: gray;
+      font-size: 14px;
+    }
+
+    @media(max-width: 800px) {
+      .main {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+
+    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+      <button onclick="abrirAyuda()" style="background:none; border:none; font-size:25px; cursor:pointer;">❓</button>
+
+      <button onclick="irHome()" style="background:none; border:none; font-size:25px; cursor:pointer;">🏠</button>
+    
+    <input type="hidden" id="homeURL" value="https://www.unam.mx/">
+    </div>
+    <img src="https://francia.unam.mx/wp-content/uploads/2021/10/cropped-Logo-UNAM-Dorado-Square.png" alt="UNAM">
+
+    <h1>Acceso SIAE</h1>
+
+    <input type="text" id="usuario" placeholder="Número de Cuenta" value="323021342">
+    <input type="password" id="password" placeholder="NIP" value="123456">
+
+    <div style="margin-top:15px; text-align:left;">
+      <label><b>Captcha:</b> <span id="captchaText"></span></label>
+      <input type="text" id="captchaInput" placeholder="Resultado">
+    </div>
+
+    <button onclick="entrar()">Acceder</button>
+
+    <p style="margin-top:15px; color:gray; font-size:14px;">
+    </p>
+  </div>
+</div>
+
+<div id="popupAyuda" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:white; width:600px; max-width:90%; padding:30px; border-radius:12px; box-shadow:0 5px 30px rgba(0,0,0,0.4); z-index:99999;">
+
+  <h2 style="margin-bottom:20px; color:#0b2347;">Información de Acceso</h2>
+
+  <p style="line-height:1.8; text-align:justify;">
+  Para acceder como Académico, en el nombre de Usuario digite su RFC con homoclave y en NIP el que le fue proporcionado en su carta o tríptico.<br><br>
+
+  Para acceder como Alumno, en el nombre de Usuario digite su Número de Cuenta agregue un cero en la parte más significativa si su generación es menor al 2000, además omita el guión que separa al dígito verificador. Por ejemplo para el número de cuenta 9025888-5 se tendría que escribir en número 090258885 en la casilla respectiva.<br><br>
+
+  Si es alumno y aún no ha realizado cambio de NIP, éste corresponde a su fecha de nacimiento y tiene el siguiente formato: ddmmaaaa; en donde la fecha de nacimiento es el 22 de septiembre de 1974, el nip sería: 22091974.
+  </p>
+
+  <button class="btn-save" onclick="cerrarAyuda()">Cerrar</button>
+</div>
+
+<div class="panel" id="panel">
+
+  <div class="topbar">
+    <h2>Sistema Integral de Administración Escolar</h2>
+
+    <button class="logout" type="button" onclick="salir()">Cerrar Sesión</button>
+  </div>
+
+  <div class="main">
+
+    <div class="sidebar">
+      <h3>Menú Principal</h3>
+
+      <ul>
+        <li onclick="mostrarSeccion('inicio')">Inicio</li>
+        <li onclick="mostrarSeccion('historial')">Historial Académico</li>
+        <li onclick="mostrarSeccion('inscripciones')">Inscripciones</li>
+        <li onclick="mostrarSeccion('horarios')">Horarios</li>
+        <li onclick="mostrarSeccion('datos')">Datos Personales</li>
+        <li onclick="mostrarSeccion('tramites')">Trámites Escolares</li>
+        <li onclick="mostrarSeccion('elecciones')">Elecciones</li>
+        <li onclick="mostrarSeccion('tutorias')">Tutorías</li>
+        <li>Imprimir</li>
+        
+      </ul>
+    </div>
+
+    <div class="content">
+
+      <div id="inicioSection">
+      <div class="card">
+        <h3>Inicio</h3>
+
+        <div style="text-align:center; padding:20px;">
+          <img id="logoEditable" src="https://francia.unam.mx/wp-content/uploads/2021/10/cropped-Logo-UNAM-Dorado-Square.png" style="width:120px; margin-bottom:20px;">
+
+          <h2 >Sistema Escolar Universitario</h2>
+
+          <p  style="margin-top:15px;">
+            Universidad Nacional Autónoma de México.
+            Dirección General de Administración Escolar.
+            Subdireccion de Sistemas de Registro Escolar.
+            Sistema Integral de Administración Escolar.
+          </p>
+
+
+          <br><br>
+
+        </div>
+      </div>
+      </div>
+
+      <div id="historialSection" style="display:none;">
+
+      <div class="card">
+        <h3>Información del Alumno</h3>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <b>Nombre</b>
+            <div class="editable"  id="nombreAlumno">Vega Saldaña Adrian Alexis</div>
+          </div>
+
+          <div class="info-item">
+            <b>Número de Cuenta</b>
+            <div class="editable"  id="cuentaAlumno">323021342</div>
+          </div>
+
+          <div class="info-item">
+            <b>Plantel</b>
+            <div class="editable" >0011 FACULTAD DE INGENIERIA</div>
+          </div>
+          <div class="info-item">
+            <b>Carrera</b>
+            <div class="editable" >115</div>
+          </div>
+
+          <div class="info-item">
+            <b>Promedio</b>
+            <div class="editable" >7.44</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Historial Académico</h3>
+
+        <table id="tablaAsignaturas" style="font-size:13px;">
+
+  <tr style="background:#0b2347; color:white;">
+    <th>CLAVE PLANTEL</th>
+    <th>CLAVE ASIGNATURA</th>
+    <th>CRÉDITOS</th>
+    <th>NOMBRE DE LA ASIGNATURA</th>
+    <th>CALIFICACIÓN</th>
+    <th>TIPO DE EXAMEN</th>
+    <th>PERIODO</th>
+    <th>FOLIO ACTA</th>
+    <th>GRUPO</th>
+    <th>ORD</th>
+    <th>EXT</th>
+  </tr>
+
+  <!-- PRIMER SEMESTRE -->
+  <tr style="background:#d9d9d9; font-weight:bold;">
+    <td colspan="11">PRIMER SEMESTRE</td>
+  </tr>
+
+  <tr>
+    <td>0011</td>
+    <td>1120</td>
+    <td>08.OBL</td>
+    <td>ALGEBRA</td>
+    <td>7</td>
+    <td>ORD</td>
+    <td>2026-1</td>
+    <td>5102955</td>
+    <td>0047</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+  <tr>
+    <td>0011</td>
+    <td>1121</td>
+    <td>12.OBL</td>
+    <td>CALCULO Y GEOMETRIA ANALITICA</td>
+    <td>6</td>
+    <td>ORD</td>
+    <td>2026-2</td>
+    <td>5102925</td>
+    <td>0042</td>
+    <td>2</td>
+    <td></td>
+  </tr>
+
+  <tr>
+    <td>0011</td>
+    <td>1123</td>
+    <td>10.OBL</td>
+    <td>QUÍMICA</td>
+    <td>6</td>
+    <td>ORD</td>
+    <td>2026-2</td>
+    <td>5102383</td>
+    <td>0016</td>
+    <td>2</td>
+    <td></td>
+  </tr>
+
+    <tr>
+    <td>0011</td>
+    <td>2211</td>
+    <td>10.OBL</td>
+    <td>FISICA EXPERIMENTAL</td>
+    <td>7</td>
+    <td>EXT</td>
+    <td>2026-1</td>
+    <td>5101767</td>
+    <td>0007</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+    <tr>
+    <td>0011</td>
+    <td>2212</td>
+    <td>06.OBL</td>
+    <td>INTRODUCCION A LA INGENIERIA MECANIC</td>
+    <td>9</td>
+    <td>ORD</td>
+    <td>2026-1</td>
+    <td>5101607</td>
+    <td>006</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+    <tr>
+    <td>0011</td>
+    <td>8000</td>
+    <td>00.OBL</td>
+    <td>IGUALDAD DE GENERO EN INGENIERIA</td>
+    <td>AC</td>
+    <td>ORD</td>
+    <td>2026-1</td>
+    <td>5102801</td>
+    <td>0030</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+
+  <!-- SEGUNDO SEMESTRE -->
+  <tr style="background:#d9d9d9; font-weight:bold;">
+    <td colspan="11">SEGUNDO SEMESTRE</td>
+  </tr>
+
+  <tr>
+    <td>0011</td>
+    <td>1164</td>
+    <td>08.OBL</td>
+    <td>ALGEBRA LINEAL</td>
+    <td>6</td>
+    <td>ORD</td>
+    <td>2026-2</td>
+    <td>5102956</td>
+    <td>033</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+  <tr>
+    <td>0011</td>
+    <td>3346</td>
+    <td>06.OBL</td>
+    <td>REDACCION Y EXPOCICION EN TEMAS DE ING</td>
+    <td>9</td>
+    <td>ORD</td>
+    <td>2026-2</td>
+    <td>5102957</td>
+    <td>004</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+    <tr>
+    <td>0011</td>
+    <td>1122</td>
+    <td>10.OBL</td>
+    <td>FUNDAMENTOS DE PROGRAMACION I</td>
+    <td>7</td>
+    <td>ORD</td>
+    <td>2026-2</td>
+    <td>5102958</td>
+    <td>032</td>
+    <td>1</td>
+    <td></td>
+  </tr>
+
+
+</table>
+
+      </div>
+
+      </div>
+
+      <div id="inscripcionesSection" style="display:none;">
+      <div class="card">
+        <h3>Inscripciones</h3>
+
+        <div style="text-align:center; padding:20px;">
+          <img id="imgInscripciones" src="https://www.ssa.ingenieria.unam.mx/img/carousel/Banner_guia_escolar_20271.png" style="width:100%; border-radius:10px; margin-top:15px;">
+
+        </div>
+      </div>
+      </div>
+
+      <div id="horariosSection" style="display:none;">
+
+<div class="card">
+<h3>Horario Actual</h3>
+
+<table style="width:100%; border-collapse:collapse; text-align:center; font-size:14px;">
+
+<tr style="background:#dce6f2; font-weight:bold;">
+  <th style="border:1px solid #999; padding:8px;">HORA</th>
+  <th style="border:1px solid #999; padding:8px;">LUNES</th>
+  <th style="border:1px solid #999; padding:8px;">MARTES</th>
+  <th style="border:1px solid #999; padding:8px;">MIÉRCOLES</th>
+  <th style="border:1px solid #999; padding:8px;">JUEVES</th>
+  <th style="border:1px solid #999; padding:8px;">VIERNES</th>
+  <th style="border:1px solid #999; padding:8px;">HORA</th>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">07-08</td>
+
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999;">07-08</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">08-09</td>
+
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999;">08-09</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">09-10</td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;">09-10</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">10-11</td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;">10-11</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">11-12</td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;">11-12</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">12-13</td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;"></td>
+  <td style="border:1px solid #999;">12-13</td>
+</tr>
+
+<tr style="background:#eef3fa;">
+  <td style="border:1px solid #999;">13-14</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;">13-14</td>
+</tr>
+
+<tr style="background:#eef3fa;">
+  <td style="border:1px solid #999;">14-15</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+  
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999;">14-15</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">15-16</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+
+  </td>
+
+  <td style="border:1px solid #999;">15-16</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">16-17</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;"></td>
+
+  <td style="border:1px solid #999;">16-17</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">17-18</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;">17-18</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">18-19</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+  
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;">18-19</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">19-20</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+  
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;">19-20</td>
+</tr>
+
+<tr>
+  <td style="border:1px solid #999;">20-21</td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+
+  </td>
+
+  <td style="border:1px solid #999;color:blue; font-weight:bold";>
+
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999; color:blue; font-weight:bold;">
+    
+  </td>
+
+  <td style="border:1px solid #999;">20-21</td>
+</tr>
+
+</table>
+
+<div style="margin-top:25px; font-size:18px;">
+<b>Importante</b><br>
+La inscripción del periodo 2027 1 estará activa a partie del <br>
+28 al 30 de julio del 2026 en https://www.ingenieria.unam.mx/
+</div>
+
+</div>
+</div>
+
+      <div id="tramitesSection" style="display:none;">
+      <div class="card">
+        <h3>Trámites Escolares</h3>
+
+        <div style="display:flex; gap:20px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:250px; background:#f4f4f4; padding:20px; border-radius:10px;">
+            <h3>Consulta</h3>
+
+            <img id="imgConsulta" src="https://website-assets.studocu.com/img/document_thumbnails/9dbffcd20a283710745301d49d6e75b7/thumb_1200_1553.png" style="width:100%; border-radius:10px; margin-top:15px;">
+
+          </div>
+
+          <div style="flex:1; min-width:250px; background:#f4f4f4; padding:20px; border-radius:10px;">
+            <h3>Solicitud</h3>
+
+            <img id="imgSolicitud" src="https://www.ssa.ingenieria.unam.mx/img/seccion/reinscripcion/carousel/BloqueMovil.png" style="width:100%; border-radius:10px; margin-top:15px;">
+
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div id="eleccionesSection" style="display:none;">
+      <div class="card">
+        <h3>Igualdad de Género en la UNAM</h3>
+
+        <img id="imgElecciones" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQze4d2LCttqU54R1z47Y-K3bLSo-j9f7Il0wdueKzb3Vj_rv3jWmCuo7w&s=10" style="width:100%; border-radius:10px;">
+
+      </div>
+      </div>
+
+      <div id="tutoriasSection" style="display:none;">
+      <div class="card">
+        <h3>Tutorías</h3>
+
+        <img id="imgTutorias" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9OEtFB7cu14HGlYO8NEiclPS0qItTNWHTtv16RSle4w&s=10" style="width:100%; border-radius:10px;">
+
+      </div>
+      </div>
+
+      <div id="datosSection" style="display:none;">
+      <div class="card">
+        <h3>Datos Personales</h3>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <b>Estatus</b>
+            <div class="editable" >Alumno Regular</div>
+          </div>
+
+          <div class="info-item">
+            <b>Créditos Totales</b>
+            <div class="editable" >406</div>
+          </div>
+
+          <div class="info-item">
+            <b>Créditos Aprobados</b>
+            <div class="editable" >70</div>
+          </div>
+
+          <div class="info-item">
+            <b>Semestre Actual</b>
+            <div class="editable" >2°</div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="card">
+        <h3>Avisos Escolares</h3>
+
+        <ul style="padding-left:20px; line-height:2;">
+          <li >Periodo de reinscripción abierto.</li>
+          <li >Actualiza tus datos personales.</li>
+          <li >Consulta tu horario definitivo.</li>
+        </ul>
+      </div>
+
+      <div class="footer">
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function mostrarSeccion(seccion) {
+    document.getElementById('inicioSection').style.display = 'none';
+    document.getElementById('historialSection').style.display = 'none';
+    document.getElementById('inscripcionesSection').style.display = 'none';
+    document.getElementById('horariosSection').style.display = 'none';
+    document.getElementById('datosSection').style.display = 'none';
+    document.getElementById('tramitesSection').style.display = 'none';
+    document.getElementById('eleccionesSection').style.display = 'none';
+    document.getElementById('tutoriasSection').style.display = 'none';
+
+    if(seccion === 'inicio') {
+      document.getElementById('inicioSection').style.display = 'block';
+    }
+
+    if(seccion === 'historial') {
+      document.getElementById('historialSection').style.display = 'block';
+    }
+
+    if(seccion === 'inscripciones') {
+      document.getElementById('inscripcionesSection').style.display = 'block';
+    }
+
+    if(seccion === 'horarios') {
+      document.getElementById('horariosSection').style.display = 'block';
+    }
+
+    if(seccion === 'tramites') {
+      document.getElementById('tramitesSection').style.display = 'block';
+    }
+
+    if(seccion === 'elecciones') {
+      document.getElementById('eleccionesSection').style.display = 'block';
+    }
+
+    if(seccion === 'tutorias') {
+      document.getElementById('tutoriasSection').style.display = 'block';
+    }
+
+    if(seccion === 'datos') {
+      document.getElementById('datosSection').style.display = 'block';
+    }
+  }
+
+  function cambiarLogo() {
+    let logo = document.getElementById('nuevoLogo').value;
+
+    if(logo !== '') {
+      document.getElementById('logoEditable').src = logo;
+    }
+  }
+
+  function cambiarImagenInscripciones() {
+    let img = document.getElementById('nuevaImgInscripciones').value;
+
+    if(img !== '') {
+      document.getElementById('imgInscripciones').src = img;
+    }
+  }
+
+  function agregarAsignatura() {
+    let tabla = document.getElementById('tablaAsignaturas');
+
+    let fila = tabla.insertRow();
+
+    fila.innerHTML = `
+      <td >0000</td>
+      <td >Nueva Materia</td>
+      <td >10</td>
+      <td>Aprobada</td>
+    `;
+  }
+
+  function agregarHorario() {
+    let tabla = document.getElementById('tablaHorarios');
+
+    let fila = tabla.insertRow();
+
+    fila.innerHTML = `
+      <td >Lunes</td>
+      <td >Nueva Materia</td>
+      <td >07:00 - 09:00</td>
+      <td >A-000</td>
+    `;
+  }
+
+  let num1 = Math.floor(Math.random() * 9) + 1;
+  let num2 = Math.floor(Math.random() * 9) + 1;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('captchaText').innerText = num1 + ' + ' + num2;
+  });
+
+  function abrirAyuda() {
+    document.getElementById('popupAyuda').style.display = 'block';
+  }
+
+  function cerrarAyuda() {
+    document.getElementById('popupAyuda').style.display = 'none';
+  }
+
+  function guardarHomeURL() {
+    let nuevaURL = document.getElementById('editorHomeURL').value;
+
+    if(nuevaURL !== '') {
+      document.getElementById('homeURL').value = nuevaURL;
+      alert('URL guardada correctamente');
+    }
+  }
+
+  function irHome() {
+    let url = document.getElementById('homeURL').value;
+
+    if(url !== '') {
+      window.location.href = url;
+    }
+  }
+
+  function cambiarConsulta() {
+    document.getElementById('imgConsulta').src = document.getElementById('urlConsulta').value;
+  }
+
+  function cambiarSolicitud() {
+    document.getElementById('imgSolicitud').src = document.getElementById('urlSolicitud').value;
+  }
+
+  function cambiarElecciones() {
+    document.getElementById('imgElecciones').src = document.getElementById('urlElecciones').value;
+  }
+
+  function cambiarTutorias() {
+    document.getElementById('imgTutorias').src = document.getElementById('urlTutorias').value;
+  }
+function salir() {
+
+  document.getElementById("panel").style.display = "none";
+
+  document.getElementById("loginScreen").style.display = "flex";
+
+  mostrarSeccion('inicio');
+
+  document.getElementById("captchaInput").value = "";
+
+  document.getElementById("password").value = "";
+
+  num1 = Math.floor(Math.random() * 9) + 1;
+  num2 = Math.floor(Math.random() * 9) + 1;
+
+  document.getElementById("captchaText").innerText =
+    num1 + " + " + num2;
+}
+  function entrar() {
+    let usuario = document.getElementById('usuario').value;
+    let password = document.getElementById('password').value;
+
+    let captchaCorrecto = num1 + num2;
+
+    let captchaUsuario = parseInt(document.getElementById('captchaInput').value);
+
+    if(usuario === '323021342' && password === '123456' && captchaUsuario === captchaCorrecto) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      document.getElementById('cuentaAlumno').innerText = usuario;
+    } else {
+      alert('Error al ingresar los datos');
+    }
+  }
+
+  function aplicarCambios() {
+    let topbarColor = document.getElementById('topbarColor').value;
+    let sidebarColor = document.getElementById('sidebarColor').value;
+    let bgImage = document.getElementById('bgImage').value;
+
+    if(topbarColor !== '') {
+      document.querySelector('.topbar').style.background = topbarColor;
+    }
+
+    if(sidebarColor !== '') {
+      document.querySelector('.sidebar').style.background = sidebarColor;
+    }
+
+    if(bgImage !== '') {
+      document.body.style.backgroundImage = `url(${bgImage})`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundAttachment = 'fixed';
+    }
+  }
+
+  function moverCards() {
+    let content = document.querySelector('.content');
+    let cards = document.querySelectorAll('.card');
+
+    if(cards.length > 1) {
+      content.insertBefore(cards[cards.length - 1], cards[0]);
+    }
+  }
+
+  function guardarDatos() {
+    alert('Cambios guardados correctamente');
+  }
+</script>
+
+</body>
+</html>
